@@ -20,17 +20,10 @@
       <div class="login-brandmark">GP</div>
       <div>
         <h1>Gestión de Pedidos<br />e Inventarios</h1>
-        <p class="lead-sub mt-3">Centraliza los pedidos del taller y dale visibilidad al estado de cada trabajo en tiempo real.</p>
+        <p class="lead-sub mt-3">Centraliza los pedidos de tu negocio y dale visibilidad al estado del trabajo en tiempo real.</p>
       </div>
       <div>
-        <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:10px">Alcance del MVP</div>
-        <div class="login-pills">
-          <span class="login-pill">Pedidos</span>
-          <span class="login-pill">Seguimiento</span>
-          <span class="login-pill">Inventario básico</span>
-          <span class="login-pill muted">Cotización · Fase 2</span>
-          <span class="login-pill muted">Reportes · Fase 2</span>
-        </div>
+
       </div>
     </div>
 
@@ -88,7 +81,6 @@
         <div class="brandmark">GP</div>
         <div>
           Gestión de Pedidos
-          <small>Sistema interno · Taller de productos promocionales</small>
         </div>
       </div>
       <span class="demo-tag d-none d-md-inline">DEMO</span>
@@ -120,9 +112,7 @@
         <button class="nav-item" data-view="reportes"><span class="nav-ico">📊</span> Reportes <span class="badge-fase">Fase 2</span></button>
 
         <div class="sidebar-foot">
-          <div class="scope-note">
-            <b>MVP + Fase 2.</b> Pedidos, seguimiento e inventario forman el MVP. Cotización y reportes son la Fase 2, ya prototipada. El acceso varía según el rol.
-          </div>
+         
           <button class="nav-item" id="btn-logout"><span class="nav-ico">⏻</span> Cerrar sesión</button>
         </div>
       </aside>
@@ -161,43 +151,34 @@
         </div>
         <div class="modal-body">
           <form id="form-nuevo">
-            <div class="row g-3">
+            <div class="row g-3 mb-1">
               <div class="col-md-7">
-                <label class="form-label">Producto *</label>
-                <select name="producto" class="form-select" required>
-                  <option value="" disabled selected>Selecciona un producto…</option>
-                  <optgroup label="Venta de productos promocionales">
-                    <option>Tazas</option>
-                    <option>Lapiceros</option>
-                    <option>Camisetas</option>
-                  </optgroup>
-                  <optgroup label="Diseño de">
-                    <option>Vallas publicitarias</option>
-                    <option>Viniles</option>
-                    <option>Material gráfico para negocios</option>
-                  </optgroup>
-                </select>
-              </div>
-              <div class="col-md-5">
                 <label class="form-label">Cliente *</label>
                 <input name="cliente" type="text" class="form-control" placeholder="Ej. Ferretería El Tornillo" required />
               </div>
-              <div class="col-md-4">
-                <label class="form-label">Cantidad</label>
-                <div class="input-group">
-                  <input name="cant" type="number" min="1" value="1" class="form-control" />
-                  <select name="unidad" class="form-select" style="max-width:90px">
-                    <option>uds</option><option>lote</option><option>m</option>
-                  </select>
-                </div>
-              </div>
-              <div class="col-md-4">
+              <div class="col-md-5">
                 <label class="form-label">Fecha de entrega</label>
                 <input name="fecha" type="date" class="form-control" value="2026-06-15" />
               </div>
-              <div class="col-md-4">
-                <label class="form-label">Precio acordado ($)</label>
+            </div>
+
+            <label class="form-label mt-3">Productos *</label>
+            <div class="prod-lines-head">
+              <span>Producto</span><span>Cantidad</span><span>Unidad</span><span></span>
+            </div>
+            <div id="prod-lines"></div>
+            <button type="button" class="btn-add-prod" id="btn-add-prod">+ Agregar producto</button>
+
+            <div class="row g-3 mt-1">
+              <div class="col-md-5">
+                <label class="form-label">Precio acordado total ($)</label>
                 <input name="precio" type="number" min="0" step="0.01" class="form-control" placeholder="0.00" />
+              </div>
+              <div class="col-md-7 d-flex align-items-end">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="anticipo" id="chk-anticipo" />
+                  <label class="form-check-label" for="chk-anticipo">Anticipo del 50% recibido</label>
+                </div>
               </div>
               <div class="col-12">
                 <label class="form-label">Personalización / especificaciones</label>
@@ -209,6 +190,52 @@
         <div class="modal-footer">
           <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
           <button class="btn btn-primary" id="btn-guardar-nuevo">Registrar pedido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: REGISTRAR MOVIMIENTO DE INVENTARIO
+       ============================================================ -->
+  <div class="modal fade" id="modal-movimiento" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" style="font-weight:800;letter-spacing:-.02em">Registrar movimiento de inventario</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <form id="form-movimiento">
+            <label class="form-label">Material *</label>
+            <select name="material" id="mov-material" class="form-select mb-3" required onchange="movPreview()"></select>
+
+            <label class="form-label">Tipo de movimiento *</label>
+            <div class="mov-tipo mb-3">
+              <label class="mov-opt"><input type="radio" name="tipo" value="entrada" checked onchange="movPreview()" /> ⬆️ Entrada</label>
+              <label class="mov-opt"><input type="radio" name="tipo" value="salida" onchange="movPreview()" /> ⬇️ Salida</label>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-6">
+                <label class="form-label">Cantidad *</label>
+                <input name="cant" type="number" min="1" value="1" class="form-control" required oninput="movPreview()" />
+              </div>
+              <div class="col-6">
+                <label class="form-label">Fecha</label>
+                <input name="fecha" type="date" class="form-control" value="2026-06-13" />
+              </div>
+            </div>
+
+            <label class="form-label mt-3">Motivo / referencia</label>
+            <input name="motivo" type="text" class="form-control" placeholder="Ej. Compra a proveedor, consumo del pedido P-1039…" />
+
+            <div class="mov-preview mt-3" id="mov-preview"></div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn btn-primary" id="btn-guardar-mov">Registrar movimiento</button>
         </div>
       </div>
     </div>

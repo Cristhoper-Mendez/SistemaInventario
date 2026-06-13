@@ -22,6 +22,8 @@
   /* Estados de pedido */
   --st-recibido: #c2871f;
   --st-recibido-bg: #fbf2dd;
+  --st-diseno: #8a4fce;
+  --st-diseno-bg: #f1e9fb;
   --st-prod: #3a6fd0;
   --st-prod-bg: #e6eefb;
   --st-listo: #228a6a;
@@ -208,7 +210,7 @@ body {
 .kpi .k-lbl { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-top: 7px; display: flex; align-items: center; gap: 7px; }
 .kpi .dot { width: 9px; height: 9px; border-radius: 50%; }
 
-.board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: start; }
+.board { display: grid; grid-template-columns: repeat(var(--board-cols, 4), 1fr); gap: 14px; align-items: start; }
 .col {
   background: var(--surface-2); border: 1px solid var(--line-soft); border-radius: 14px;
   padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 200px;
@@ -233,10 +235,12 @@ body {
 .card-p .cp-meta { display: flex; align-items: center; gap: 10px; margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line-soft); font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
 .card-p .cp-meta .qty { font-weight: 700; color: var(--ink-soft); }
 .card-p .cp-price { font-weight: 700; color: var(--ink); }
+.card-p .cp-more { font-size: 10px; font-weight: 700; color: var(--primary-600); background: var(--primary-050); border: 1px solid #d6daf4; border-radius: 100px; padding: 1px 7px; margin-left: 6px; vertical-align: middle; }
 .due-soon { color: var(--danger) !important; font-weight: 700; }
 
 .chip { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 100px; display: inline-flex; align-items: center; gap: 5px; }
 .chip-recibido { color: var(--st-recibido); background: var(--st-recibido-bg); }
+.chip-diseno { color: var(--st-diseno); background: var(--st-diseno-bg); }
 .chip-prod { color: var(--st-prod); background: var(--st-prod-bg); }
 .chip-listo { color: var(--st-listo); background: var(--st-listo-bg); }
 .chip-entregado { color: var(--st-entregado); background: var(--st-entregado-bg); }
@@ -254,7 +258,26 @@ body {
 .detail-item .d-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .detail-item .d-val { font-weight: 600; font-size: 14.5px; margin-top: 2px; }
 .detail-full { grid-column: 1 / -1; }
+.btn-anticipo { margin-top: 7px; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 8px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); transition: .12s; }
+.btn-anticipo:hover { border-color: var(--primary); color: var(--primary-600); background: var(--primary-050); }
+.btn-anticipo.is-recibido { border-color: #e3cfcb; color: var(--danger); }
+.btn-anticipo.is-recibido:hover { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
 .spec-box { background: var(--surface-2); border: 1px solid var(--line-soft); border-radius: 11px; padding: 13px 15px; font-size: 13.5px; line-height: 1.55; }
+
+/* Lista de productos en el detalle del pedido */
+.ped-items { display: flex; flex-direction: column; gap: 8px; }
+.ped-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface-2); border: 1px solid var(--line-soft); border-radius: 10px; padding: 10px 14px; }
+.ped-item .pi-name { font-weight: 600; font-size: 13.5px; }
+.ped-item .pi-qty { font-weight: 700; font-size: 13px; color: var(--ink-soft); font-family: "JetBrains Mono", monospace; white-space: nowrap; }
+
+/* Líneas de producto (formulario de nuevo pedido) */
+.prod-lines-head { display: grid; grid-template-columns: 1fr 96px 96px 38px; gap: 8px; font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 0 2px 6px; }
+.prod-line { display: grid; grid-template-columns: 1fr 96px 96px 38px; gap: 8px; margin-bottom: 8px; align-items: center; }
+.btn-remove-prod { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 8px; height: 38px; font-size: 19px; line-height: 1; cursor: pointer; transition: .12s; }
+.btn-remove-prod:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); background: var(--danger-bg); }
+.btn-remove-prod:disabled { opacity: .4; cursor: not-allowed; }
+.btn-add-prod { width: 100%; border: 1.5px dashed var(--line); background: var(--surface-2); color: var(--primary-600); font-weight: 600; font-size: 13px; border-radius: 9px; padding: 10px; cursor: pointer; transition: .12s; margin-top: 2px; }
+.btn-add-prod:hover { border-color: var(--primary); background: var(--primary-050); }
 
 .timeline { display: flex; gap: 0; margin: 4px 0 6px; }
 .tl-step { flex: 1; text-align: center; position: relative; }
@@ -291,6 +314,19 @@ body {
   display: flex; align-items: center; gap: 11px; background: var(--danger-bg); border: 1px solid #f3d0cc;
   color: #97362d; border-radius: 12px; padding: 12px 16px; font-size: 13.5px; font-weight: 600; margin-bottom: 18px;
 }
+
+/* Modal: registrar movimiento de inventario */
+.mov-tipo { display: flex; gap: 10px; }
+.mov-opt { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid var(--line); border-radius: 10px; padding: 11px; font-weight: 600; font-size: 14px; cursor: pointer; transition: .12s; margin: 0; }
+.mov-opt:hover { border-color: var(--muted); }
+.mov-opt input { accent-color: var(--primary); }
+.mov-opt:has(input:checked) { border-color: var(--primary); background: var(--primary-050); color: var(--primary-600); }
+.mov-preview:empty { display: none; }
+.mov-calc { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--surface-2); border: 1px solid var(--line-soft); border-radius: 10px; padding: 11px 14px; font-size: 13.5px; }
+.mov-calc .mov-arrow { color: var(--muted); font-weight: 700; }
+.mov-calc.is-error { background: var(--danger-bg); border-color: #f3d0cc; }
+.mov-warn { font-size: 12.5px; font-weight: 600; color: var(--warn); margin-top: 8px; }
+.mov-warn.is-error { color: var(--danger); }
 
 /* Forms */
 .form-label { font-weight: 600; font-size: 13px; color: var(--ink-soft); margin-bottom: 5px; }
@@ -332,6 +368,18 @@ body {
 .anticipo-box .a-lbl { font-size: 12.5px; font-weight: 700; color: var(--primary-600); }
 .anticipo-box .a-val { font-weight: 800; font-size: 18px; color: var(--primary-600); font-family: "JetBrains Mono", monospace; }
 .margin-flag { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 100px; display: inline-flex; align-items: center; gap: 6px; }
+
+/* Líneas de producto en la calculadora de cotización */
+.cot-lines-head { display: grid; grid-template-columns: 1fr 92px 36px; gap: 8px; font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 0 2px 6px; }
+.cot-line { display: grid; grid-template-columns: 1fr 92px 36px; gap: 8px; margin-bottom: 8px; align-items: center; }
+
+/* Ítems del ticket de costeo (uno por producto) */
+.ticket-item { padding: 10px 0; border-bottom: 1px dashed var(--line-soft); }
+.ticket-item .ti-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ticket-item .ti-name { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }
+.ticket-item .ti-total { font-weight: 700; font-family: "JetBrains Mono", monospace; }
+.ticket-item .ti-sub { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ticket-item .ti-desc { color: var(--st-listo); font-weight: 700; }
 
 .cot-table tbody td { font-size: 13.5px; }
 .badge-estado { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 100px; }

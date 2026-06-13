@@ -6,39 +6,56 @@
 /* ---------- Estados del pedido (flujo de seguimiento) ---------- */
 const ESTADOS = [
   { id: "recibido",  nombre: "Recibido",   chip: "chip-recibido",  dot: "var(--st-recibido)" },
+  { id: "diseno",    nombre: "En diseño",  chip: "chip-diseno",    dot: "var(--st-diseno)" },
   { id: "produccion",nombre: "En producción", chip: "chip-prod",   dot: "var(--st-prod)" },
   { id: "listo",     nombre: "Listo",      chip: "chip-listo",     dot: "var(--st-listo)" },
   { id: "entregado", nombre: "Entregado",  chip: "chip-entregado", dot: "var(--st-entregado)" },
 ];
 const estadoIdx = id => ESTADOS.findIndex(e => e.id === id);
 
-/* ---------- Datos de ejemplo: pedidos ---------- */
+/* ---------- Datos de ejemplo: pedidos ----------
+   Cada pedido puede incluir varios productos en `items`.            */
 let PEDIDOS = [
-  { id: "P-1042", producto: "Camisetas estampadas DTF", cliente: "Ferretería El Tornillo", cant: 50, unidad: "uds",
-    spec: "Logo full-color al frente, talla surtida (S–XL). Color base: blanco. Entrega con caja individual.",
-    fecha: "2026-06-10", precio: 425.00, estado: "recibido", asignado: "Sin asignar", anticipo: true },
-  { id: "P-1041", producto: "Banner lona 3×1 m", cliente: "Clínica Dental Sonríe", cant: 2, unidad: "uds",
-    spec: "Impresión a 1440 dpi, ojetes cada 50 cm, refuerzo en bordes. Diseño aprobado por cliente.",
-    fecha: "2026-06-09", precio: 78.00, estado: "recibido", asignado: "Sin asignar", anticipo: false },
-  { id: "P-1039", producto: "Tazas sublimadas 11 oz", cliente: "Cafetería La Esquina", cant: 36, unidad: "uds",
+  { id: "P-1042", cliente: "Ferretería El Tornillo",
+    items: [
+      { producto: "Camisetas estampadas DTF", cant: 50, unidad: "uds" },
+      { producto: "Tazas sublimadas 11 oz",   cant: 50, unidad: "uds" },
+    ],
+    spec: "Logo full-color al frente, talla surtida (S–XL). Color base: blanco. Tazas a juego con el mismo diseño.",
+    fecha: "2026-06-10", precio: 587.00, estado: "recibido", asignado: "Sin asignar", anticipo: true },
+  { id: "P-1041", cliente: "Clínica Dental Sonríe",
+    items: [{ producto: "Banner lona 3×1 m", cant: 2, unidad: "uds" }],
+    spec: "Impresión a 1440 dpi, ojetes cada 50 cm, refuerzo en bordes. En espera de aprobación del arte por el cliente.",
+    fecha: "2026-06-09", precio: 78.00, estado: "diseno", asignado: "Karla M.", anticipo: false },
+  { id: "P-1039", cliente: "Cafetería La Esquina",
+    items: [{ producto: "Tazas sublimadas 11 oz", cant: 36, unidad: "uds" }],
     spec: "Diseño envolvente, color corporativo café/crema. Empaque en caja de cartón individual.",
     fecha: "2026-06-08", precio: 162.00, estado: "produccion", asignado: "Marvin R.", anticipo: true },
-  { id: "P-1038", producto: "Gorras bordadas", cliente: "Equipo Halcones FC", cant: 24, unidad: "uds",
-    spec: "Bordado frontal escudo, color negro/dorado. Cierre ajustable. Hilo dorado metálico.",
-    fecha: "2026-06-07", precio: 216.00, estado: "produccion", asignado: "Karla M.", anticipo: true },
-  { id: "P-1036", producto: "Vinil de corte para vidriera", cliente: "Boutique Aurora", cant: 1, unidad: "lote",
+  { id: "P-1038", cliente: "Equipo Halcones FC",
+    items: [
+      { producto: "Gorras bordadas",        cant: 24, unidad: "uds" },
+      { producto: "Camisetas polo bordadas", cant: 24, unidad: "uds" },
+    ],
+    spec: "Bordado frontal escudo, color negro/dorado. Polos a juego con logo en pecho izquierdo.",
+    fecha: "2026-06-07", precio: 498.00, estado: "produccion", asignado: "Karla M.", anticipo: true },
+  { id: "P-1036", cliente: "Boutique Aurora",
+    items: [{ producto: "Vinil de corte para vidriera", cant: 1, unidad: "lote" }],
     spec: "Letras de corte vinil blanco mate, 4 frases. Instalación incluida (agendar con instaladores).",
     fecha: "2026-06-11", precio: 95.00, estado: "produccion", asignado: "Marvin R.", anticipo: false },
-  { id: "P-1034", producto: "Llaveros acrílico impreso", cliente: "Eventos Lúmina", cant: 100, unidad: "uds",
+  { id: "P-1034", cliente: "Eventos Lúmina",
+    items: [{ producto: "Llaveros acrílico impreso", cant: 100, unidad: "uds" }],
     spec: "Acrílico 3 mm, impresión doble cara, forma personalizada. Argolla metálica incluida.",
     fecha: "2026-06-06", precio: 150.00, estado: "listo", asignado: "Karla M.", anticipo: true },
-  { id: "P-1033", producto: "Camisetas polo bordadas", cliente: "Transportes del Valle", cant: 18, unidad: "uds",
+  { id: "P-1033", cliente: "Transportes del Valle",
+    items: [{ producto: "Camisetas polo bordadas", cant: 18, unidad: "uds" }],
     spec: "Polo gris Oxford, bordado logo en pecho izquierdo. Tallas según lista enviada por correo.",
     fecha: "2026-06-05", precio: 234.00, estado: "listo", asignado: "Marvin R.", anticipo: true },
-  { id: "P-1030", producto: "Stickers troquelados", cliente: "Heladería Polo Norte", cant: 500, unidad: "uds",
+  { id: "P-1030", cliente: "Heladería Polo Norte",
+    items: [{ producto: "Stickers troquelados", cant: 500, unidad: "uds" }],
     spec: "Vinil brillante, troquel de contorno, laminado UV. Rollo de 500 unidades.",
     fecha: "2026-06-03", precio: 90.00, estado: "entregado", asignado: "Karla M.", anticipo: true },
-  { id: "P-1028", producto: "Roll-up banner 80×200", cliente: "Inmobiliaria Costa", cant: 3, unidad: "uds",
+  { id: "P-1028", cliente: "Inmobiliaria Costa",
+    items: [{ producto: "Roll-up banner 80×200", cant: 3, unidad: "uds" }],
     spec: "Estructura de aluminio + impresión. Estuche de transporte incluido por unidad.",
     fecha: "2026-06-02", precio: 195.00, estado: "entregado", asignado: "Marvin R.", anticipo: true },
 ];
@@ -223,8 +240,9 @@ function renderTablero() {
       <div class="kpi"><div class="k-val" style="color:${urgentes ? 'var(--danger)' : 'inherit'}">${urgentes}</div><div class="k-lbl"><span class="dot" style="background:var(--danger)"></span>Entrega ≤ 2 días</div></div>
     </div>`;
 
-  const cols = ESTADOS
-    .filter(e => !(rolActual === "produccion" && e.id === "entregado"))
+  const estadosVisibles = ESTADOS
+    .filter(e => !(rolActual === "produccion" && e.id === "entregado"));
+  const cols = estadosVisibles
     .map(e => {
       const items = porEstado(e.id);
       return `
@@ -255,7 +273,7 @@ function renderTablero() {
     </div>
     ${kpis}
     <div class="drag-hint">↔ Arrastrá las tarjetas entre columnas para cambiar el estado del pedido</div>
-    <div class="board">${cols}</div>`;
+    <div class="board" style="--board-cols:${estadosVisibles.length}">${cols}</div>`;
 }
 
 function cardPedido(p, rol) {
@@ -265,16 +283,23 @@ function cardPedido(p, rol) {
   const fechaCls = urgente ? "due-soon" : "";
   const fechaTxt = dias < 0 ? "Vencido" : dias === 0 ? "Hoy" : `Entrega ${fmtFecha(p.fecha)}`;
   const precio = rol.verPrecios ? `<span class="cp-price">${money(p.precio)}</span>` : `<span title="Solo visible para recepción/dueño">🔒 —</span>`;
+  const multi = p.items.length > 1;
+  const prodLabel = multi
+    ? `${p.items[0].producto}<span class="cp-more">+${p.items.length - 1}</span>`
+    : p.items[0].producto;
+  const qtyLabel = multi
+    ? `${p.items.length} productos`
+    : `${p.items[0].cant} ${p.items[0].unidad}`;
   return `
     <div class="card-p" draggable="true" data-id="${p.id}" onclick="abrirDetalle('${p.id}')">
       <div class="cp-top">
         <span class="cp-id mono">${p.id}</span>
         <span class="chip ${est.chip}">${est.nombre}</span>
       </div>
-      <div class="cp-prod">${p.producto}</div>
+      <div class="cp-prod">${prodLabel}</div>
       <div class="cp-client">${p.cliente}</div>
       <div class="cp-meta">
-        <span class="qty">${p.cant} ${p.unidad}</span>
+        <span class="qty">${qtyLabel}</span>
         <span class="${fechaCls}">📅 ${fechaTxt}</span>
         ${precio}
       </div>
@@ -309,15 +334,23 @@ function abrirDetalle(id) {
   const p = PEDIDOS.find(x => x.id === id);
   const rol = ROLES[rolActual];
   const cur = estadoIdx(p.estado);
+  const esFinal = cur === ESTADOS.length - 1; // pedido entregado: el flujo está completo
   const tl = ESTADOS.map((e, i) => {
-    const cls = i < cur ? "done" : i === cur ? "current" : "pending";
-    const ico = i < cur ? "✓" : i === cur ? "●" : i + 1;
+    const completo = i < cur || (i === cur && esFinal);
+    const cls = completo ? "done" : i === cur ? "current" : "pending";
+    const ico = completo ? "✓" : i === cur ? "●" : i + 1;
     return `<div class="tl-step ${cls}"><div class="tl-dot">${ico}</div><div class="tl-name">${e.nombre}</div></div>`;
   }).join("");
 
   const precioRow = rol.verPrecios ? `
       <div class="detail-item"><div class="d-lbl">Precio acordado</div><div class="d-val">${money(p.precio)}</div></div>
-      <div class="detail-item"><div class="d-lbl">Anticipo 50%</div><div class="d-val">${p.anticipo ? "✅ Recibido" : "⏳ Pendiente"}</div></div>`
+      <div class="detail-item">
+        <div class="d-lbl">Anticipo 50% · ${money(p.precio * 0.5)}</div>
+        <div class="d-val">${p.anticipo ? "✅ Recibido" : "⏳ Pendiente"}</div>
+        <button type="button" class="btn-anticipo ${p.anticipo ? "is-recibido" : ""}" onclick="toggleAnticipo('${p.id}')">
+          ${p.anticipo ? "Marcar como pendiente" : "Marcar como recibido"}
+        </button>
+      </div>`
     : `<div class="detail-item detail-full"><div class="spec-box" style="background:var(--surface-2)">🔒 La información de precios y anticipos solo es visible para Recepción y Dueño.</div></div>`;
 
   const puedeAvanzar = cur < ESTADOS.length - 1;
@@ -325,20 +358,29 @@ function abrirDetalle(id) {
     ? `<button class="btn btn-primary" onclick="avanzarEstado('${p.id}')">Avanzar a “${ESTADOS[cur + 1].nombre}” →</button>`
     : `<span class="alert-pill alert-ok">✓ Pedido entregado</span>`;
 
+  const tituloProd = p.items.length > 1 ? `${p.items.length} productos` : p.items[0].producto;
+  const itemsHTML = p.items.map(it => `
+    <div class="ped-item">
+      <span class="pi-name">${it.producto}</span>
+      <span class="pi-qty">${it.cant} ${it.unidad}</span>
+    </div>`).join("");
+
   document.getElementById("detalle-body").innerHTML = `
     <div class="d-flex align-items-center justify-content-between mb-1">
       <span class="cp-id mono" style="font-size:13px">${p.id}</span>
       <span class="chip ${ESTADOS[cur].chip}">${ESTADOS[cur].nombre}</span>
     </div>
-    <h4 style="font-weight:800;letter-spacing:-.02em;margin-bottom:4px">${p.producto}</h4>
+    <h4 style="font-weight:800;letter-spacing:-.02em;margin-bottom:4px">${tituloProd}</h4>
     <div class="text-muted mb-4" style="font-size:14px">${p.cliente}</div>
 
     <div class="nav-label" style="padding:0 0 12px">Seguimiento</div>
     <div class="timeline">${tl}</div>
 
+    <div class="nav-label" style="padding:18px 0 12px">Productos (${p.items.length})</div>
+    <div class="ped-items">${itemsHTML}</div>
+
     <div class="nav-label" style="padding:18px 0 12px">Detalles del pedido</div>
     <div class="detail-grid">
-      <div class="detail-item"><div class="d-lbl">Cantidad</div><div class="d-val">${p.cant} ${p.unidad}</div></div>
       <div class="detail-item"><div class="d-lbl">Fecha de entrega</div><div class="d-val">${fmtFecha(p.fecha)} 2026</div></div>
       <div class="detail-item"><div class="d-lbl">Asignado a</div><div class="d-val">${p.asignado}</div></div>
       <div class="detail-item"><div class="d-lbl">Días restantes</div><div class="d-val">${diasPara(p.fecha) < 0 ? "Vencido" : diasPara(p.fecha) + " días"}</div></div>
@@ -359,27 +401,70 @@ function avanzarEstado(id) {
   bootstrap.Modal.getInstance(document.getElementById("modal-detalle")).hide();
   render();
 }
+function toggleAnticipo(id) {
+  const p = PEDIDOS.find(x => x.id === id);
+  p.anticipo = !p.anticipo;
+  abrirDetalle(id); // re-renderiza el detalle con el nuevo estado
+  showToast(p.anticipo ? `Anticipo del pedido ${id} marcado como recibido.` : `Anticipo del pedido ${id} marcado como pendiente.`, "ok");
+}
 
 /* ============================================================
    NUEVO PEDIDO (modal)
    ============================================================ */
+/* Catálogo de productos disponibles en el formulario de pedido */
+const PRODUCTOS_PEDIDO = [
+  { grupo: "Venta de productos promocionales", items: ["Tazas", "Lapiceros", "Camisetas"] },
+  { grupo: "Diseño de", items: ["Vallas publicitarias", "Viniles", "Material gráfico para negocios"] },
+];
+function productoOptionsHTML() {
+  return `<option value="" disabled selected>Selecciona un producto…</option>` +
+    PRODUCTOS_PEDIDO.map(g =>
+      `<optgroup label="${g.grupo}">` +
+      g.items.map(it => `<option>${it}</option>`).join("") +
+      `</optgroup>`).join("");
+}
+function productLineHTML() {
+  return `
+    <div class="prod-line">
+      <select name="producto" class="form-select" required>${productoOptionsHTML()}</select>
+      <input name="cant" type="number" min="1" value="1" class="form-control" />
+      <select name="unidad" class="form-select"><option>uds</option><option>lote</option><option>m</option></select>
+      <button type="button" class="btn-remove-prod" title="Quitar producto" aria-label="Quitar producto">×</button>
+    </div>`;
+}
+/* Deshabilita el botón de quitar cuando solo queda una línea */
+function refreshRemoveButtons() {
+  const lines = document.querySelectorAll("#prod-lines .prod-line");
+  lines.forEach(l => { l.querySelector(".btn-remove-prod").disabled = lines.length === 1; });
+}
+function addProductLine() {
+  document.getElementById("prod-lines").insertAdjacentHTML("beforeend", productLineHTML());
+  refreshRemoveButtons();
+}
+
 function abrirNuevo() {
-  document.getElementById("form-nuevo").reset();
+  const f = document.getElementById("form-nuevo");
+  f.reset();
+  document.getElementById("prod-lines").innerHTML = "";
+  addProductLine();
   bootstrap.Modal.getOrCreateInstance(document.getElementById("modal-nuevo")).show();
 }
 function guardarNuevo() {
   const f = document.getElementById("form-nuevo");
-  const prod = f.producto.value.trim();
   const cli = f.cliente.value.trim();
-  if (!prod || !cli) { f.reportValidity(); return; }
+  const items = [...document.querySelectorAll("#prod-lines .prod-line")].map(l => ({
+    producto: l.querySelector("[name=producto]").value.trim(),
+    cant: parseInt(l.querySelector("[name=cant]").value) || 1,
+    unidad: l.querySelector("[name=unidad]").value,
+  })).filter(it => it.producto);
+  if (!cli || !items.length) { f.reportValidity(); return; }
   const n = Math.max(...PEDIDOS.map(p => parseInt(p.id.split("-")[1]))) + 1;
   PEDIDOS.unshift({
-    id: "P-" + n, producto: prod, cliente: cli,
-    cant: parseInt(f.cant.value) || 1, unidad: f.unidad.value,
+    id: "P-" + n, cliente: cli, items,
     spec: f.spec.value.trim() || "Sin especificaciones adicionales.",
     fecha: f.fecha.value || "2026-06-15",
     precio: parseFloat(f.precio.value) || 0,
-    estado: "recibido", asignado: "Sin asignar", anticipo: false,
+    estado: "recibido", asignado: "Sin asignar", anticipo: f.anticipo.checked,
   });
   bootstrap.Modal.getInstance(document.getElementById("modal-nuevo")).hide();
   if (vistaActual !== "tablero") setVista("tablero"); else render();
@@ -415,7 +500,7 @@ function renderInventario() {
         <h1>Inventario</h1>
         <div class="sub">Control de entradas y salidas de materia prima y producto base, con alertas de stock bajo.</div>
       </div>
-      <button class="btn btn-outline-secondary" onclick="alert('Demo conceptual — el registro de movimientos se implementa en el MVP.')">+ Registrar movimiento</button>
+      <button class="btn btn-outline-secondary" onclick="abrirMovimiento()">+ Registrar movimiento</button>
     </div>
     ${banner}
     <div class="inv-card">
@@ -426,10 +511,70 @@ function renderInventario() {
     </div>`;
 }
 
+/* ---------- Registrar movimiento de inventario (entrada / salida) ---------- */
+function abrirMovimiento() {
+  const f = document.getElementById("form-movimiento");
+  f.reset();
+  document.getElementById("mov-material").innerHTML = INVENTARIO
+    .map((i, idx) => `<option value="${idx}">${i.nombre} — ${i.stock} ${i.unidad}</option>`).join("");
+  f.tipo.value = "entrada";
+  movPreview();
+  bootstrap.Modal.getOrCreateInstance(document.getElementById("modal-movimiento")).show();
+}
+
+/* Vista previa del stock resultante mientras se llena el formulario */
+function movPreview() {
+  const f = document.getElementById("form-movimiento");
+  const item = INVENTARIO[parseInt(f.material.value)];
+  const host = document.getElementById("mov-preview");
+  if (!item) { host.innerHTML = ""; return; }
+  const cant = Math.max(0, parseInt(f.cant.value) || 0);
+  const esSalida = f.tipo.value === "salida";
+  const nuevo = item.stock + (esSalida ? -cant : cant);
+  const insuf = esSalida && cant > item.stock;
+  const bajo = !insuf && nuevo <= item.min;
+  host.innerHTML = `
+    <div class="mov-calc ${insuf ? "is-error" : ""}">
+      <span>Stock actual: <b>${item.stock} ${item.unidad}</b></span>
+      <span class="mov-arrow">→</span>
+      <span>Nuevo stock: <b>${insuf ? "—" : nuevo + " " + item.unidad}</b></span>
+    </div>
+    ${insuf
+      ? `<div class="mov-warn is-error">⚠️ No hay stock suficiente para esa salida (disponible: ${item.stock} ${item.unidad}).</div>`
+      : bajo
+        ? `<div class="mov-warn">⚠️ El stock quedará en nivel bajo (mínimo: ${item.min} ${item.unidad}).</div>`
+        : ""}`;
+}
+
+function guardarMovimiento() {
+  const f = document.getElementById("form-movimiento");
+  const item = INVENTARIO[parseInt(f.material.value)];
+  const cant = parseInt(f.cant.value) || 0;
+  if (!item || cant < 1) { f.reportValidity(); return; }
+  const esSalida = f.tipo.value === "salida";
+  if (esSalida && cant > item.stock) {
+    showToast(`No hay stock suficiente: solo quedan ${item.stock} ${item.unidad} de ${item.nombre}.`, "warn");
+    return;
+  }
+  item.stock += esSalida ? -cant : cant;
+  bootstrap.Modal.getInstance(document.getElementById("modal-movimiento")).hide();
+  if (vistaActual !== "inventario") setVista("inventario"); else render();
+  showToast(`${esSalida ? "Salida" : "Entrada"} de ${cant} ${item.unidad} registrada en ${item.nombre}.`, "ok");
+}
+
 /* ============================================================
    VISTA: COTIZACIÓN Y COSTEO (Fase 2)
    ============================================================ */
-let cotState = { prodId: "taza", cant: 50, margen: 40, cliente: "" };
+let cotState = { cliente: "", margen: 40, items: [{ prodId: "taza", cant: 50 }] };
+
+/* Opciones del catálogo para un <select> de producto */
+function cotProdOptions(selectedId) {
+  const grupos = [...new Set(CATALOGO.map(p => p.grupo))];
+  return grupos.map(g => `<optgroup label="${g}">` +
+    CATALOGO.filter(p => p.grupo === g)
+      .map(p => `<option value="${p.id}" ${p.id === selectedId ? "selected" : ""}>${p.nombre}</option>`).join("") +
+    `</optgroup>`).join("");
+}
 
 function renderCotizacion() {
   const estLabel = { borrador: "Borrador", enviada: "Enviada", aprobada: "Aprobada", revision: "En revisión" };
@@ -442,12 +587,6 @@ function renderCotizacion() {
       <td>${c.margen}%</td>
       <td><span class="badge-estado ${estCls[c.estado]}">${estLabel[c.estado]}</span></td>
     </tr>`).join("");
-
-  const grupos = [...new Set(CATALOGO.map(p => p.grupo))];
-  const opciones = grupos.map(g => `<optgroup label="${g}">` +
-    CATALOGO.filter(p => p.grupo === g)
-      .map(p => `<option value="${p.id}" ${p.id === cotState.prodId ? "selected" : ""}>${p.nombre}</option>`).join("") +
-    `</optgroup>`).join("");
 
   return `
     <div class="page-head">
@@ -464,18 +603,17 @@ function renderCotizacion() {
           <label class="form-label">Cliente</label>
           <input type="text" class="form-control mb-3" id="cot-cliente" placeholder="Nombre del cliente" value="${cotState.cliente}" oninput="cotState.cliente=this.value; this.classList.remove('is-invalid')" />
 
-          <label class="form-label">Producto</label>
-          <select class="form-select mb-3" id="cot-prod" onchange="cotChange()">${opciones}</select>
-
-          <label class="form-label">Cantidad</label>
-          <input type="number" min="1" class="form-control mb-3" id="cot-cant" value="${cotState.cant}" oninput="cotChange()" />
+          <label class="form-label">Productos</label>
+          <div class="cot-lines-head"><span>Producto</span><span>Cantidad</span><span></span></div>
+          <div id="cot-lines"></div>
+          <button type="button" class="btn-add-prod mb-3" id="btn-add-cot" onclick="addCotLine()">+ Agregar producto</button>
 
           <label class="form-label d-flex justify-content-between">Margen de ganancia <span class="text-muted" id="cot-margen-help"></span></label>
           <div class="range-row mb-1">
-            <input type="range" min="10" max="70" step="1" id="cot-margen" value="${cotState.margen}" oninput="cotChange()" />
+            <input type="range" min="10" max="70" step="1" id="cot-margen" value="${cotState.margen}" oninput="cotMargenChange()" />
             <span class="range-val" id="cot-margen-val">${cotState.margen}%</span>
           </div>
-          <div class="text-muted" style="font-size:12px">Descuento por volumen aplicado automáticamente: 25+ uds 5%, 100+ uds 10%, 500+ uds 15%.</div>
+          <div class="text-muted" style="font-size:12px">Descuento por volumen aplicado automáticamente por producto: 25+ uds 5%, 100+ uds 10%, 500+ uds 15%.</div>
         </div>
       </div>
 
@@ -491,61 +629,103 @@ function renderCotizacion() {
     </div>`;
 }
 
-function cotChange() {
-  cotState.prodId = document.getElementById("cot-prod").value;
-  cotState.cant = Math.max(1, parseInt(document.getElementById("cot-cant").value) || 1);
+/* Reconstruye las líneas de producto de la calculadora */
+function renderCotLines() {
+  const solo = cotState.items.length === 1;
+  document.getElementById("cot-lines").innerHTML = cotState.items.map((it, idx) => `
+    <div class="cot-line">
+      <select class="form-select" onchange="cotLineChange(${idx},'prodId',this.value)">${cotProdOptions(it.prodId)}</select>
+      <input type="number" min="1" class="form-control" value="${it.cant}" oninput="cotLineChange(${idx},'cant',this.value)" />
+      <button type="button" class="btn-remove-prod" title="Quitar producto" onclick="removeCotLine(${idx})" ${solo ? "disabled" : ""}>×</button>
+    </div>`).join("");
+}
+function cotLineChange(idx, field, val) {
+  cotState.items[idx][field] = field === "cant" ? Math.max(1, parseInt(val) || 1) : val;
+  renderTicket();
+}
+function addCotLine() {
+  cotState.items.push({ prodId: CATALOGO[0].id, cant: 1 });
+  renderCotLines();
+  renderTicket();
+}
+function removeCotLine(idx) {
+  if (cotState.items.length <= 1) return;
+  cotState.items.splice(idx, 1);
+  renderCotLines();
+  renderTicket();
+}
+function cotMargenChange() {
   cotState.margen = parseInt(document.getElementById("cot-margen").value);
   document.getElementById("cot-margen-val").textContent = cotState.margen + "%";
   renderTicket();
 }
 
-function initCotizacion() { renderTicket(); }
+function initCotizacion() { renderCotLines(); renderTicket(); }
+
+/* ---------- Cálculo de la cotización (varios productos) ---------- */
+function calcCot() {
+  const items = cotState.items.map(it => {
+    const p = CATALOGO.find(c => c.id === it.prodId);
+    const q = Math.max(1, it.cant);
+    const costoUnit = p.mat + p.mano + p.ind;
+    const precioUnitBruto = costoUnit * (1 + cotState.margen / 100);
+    const desc = volDesc(q);
+    const precioUnit = precioUnitBruto * (1 - desc);
+    const subtotal = precioUnitBruto * q;       // antes de descuento
+    const descMonto = subtotal * desc;
+    const total = precioUnit * q;
+    const costoTotal = costoUnit * q;
+    return { p, q, costoUnit, precioUnitBruto, desc, precioUnit, subtotal, descMonto, total, costoTotal };
+  });
+  const subtotal = items.reduce((s, i) => s + i.subtotal, 0);
+  const descMonto = items.reduce((s, i) => s + i.descMonto, 0);
+  const total = items.reduce((s, i) => s + i.total, 0);
+  const costoTotal = items.reduce((s, i) => s + i.costoTotal, 0);
+  const margenReal = total > 0 ? Math.round((total - costoTotal) / total * 100) : 0;
+  return { items, subtotal, descMonto, total, costoTotal, anticipo: total * 0.5, margenReal };
+}
 
 function renderTicket() {
-  const p = CATALOGO.find(c => c.id === cotState.prodId);
-  const q = cotState.cant;
-  const costoUnit = p.mat + p.mano + p.ind;
-  const precioUnitBruto = costoUnit * (1 + cotState.margen / 100);
-  const desc = volDesc(q);
-  const precioUnit = precioUnitBruto * (1 - desc);
-  const subtotal = precioUnitBruto * q;
-  const descMonto = subtotal * desc;
-  const total = precioUnit * q;
-  const anticipo = total * 0.5;
-  const margenReal = ((precioUnit - costoUnit) / precioUnit) * 100;
-
+  const c = calcCot();
   let flagCls = "alert-ok", flagTxt = "Margen saludable";
-  if (margenReal < 25) { flagCls = "alert-low"; flagTxt = "Margen bajo — revisar"; }
-  else if (margenReal < 35) { flagCls = "alert-warn"; flagTxt = "Margen ajustado"; }
+  if (c.margenReal < 25) { flagCls = "alert-low"; flagTxt = "Margen bajo — revisar"; }
+  else if (c.margenReal < 35) { flagCls = "alert-warn"; flagTxt = "Margen ajustado"; }
+  const grande = c.total >= 400;
 
-  const grande = total >= 400;
+  const lineas = c.items.map(it => `
+    <div class="ticket-item">
+      <div class="ti-head">
+        <span class="ti-name">${it.p.nombre}</span>
+        <span class="ti-total">${money(it.total)}</span>
+      </div>
+      <div class="ti-sub">
+        ${it.q} uds × ${money(it.precioUnit)} · costo unit. ${money(it.costoUnit)}
+        ${it.desc > 0 ? `<span class="ti-desc">−${(it.desc*100)}% vol.</span>` : ""}
+      </div>
+    </div>`).join("");
 
   document.getElementById("cot-ticket").innerHTML = `
     <div class="panel-head">Resumen de costeo</div>
     <div class="panel-body">
-      <div class="ticket-prod">${p.nombre}</div>
-      <div class="ticket-sub mb-3">${q} unidades · costo unitario ${money(costoUnit)}</div>
+      <div class="ticket-sub mb-3">${c.items.length} ${c.items.length === 1 ? "producto" : "productos"} · margen aplicado ${cotState.margen}%</div>
 
-      <div class="cost-line"><span class="cl-lbl"><span class="swatch" style="background:var(--st-prod)"></span>Materia prima</span><span class="cl-val">${money(p.mat)}</span></div>
-      <div class="cost-line"><span class="cl-lbl"><span class="swatch" style="background:var(--st-recibido)"></span>Mano de obra</span><span class="cl-val">${money(p.mano)}</span></div>
-      <div class="cost-line"><span class="cl-lbl"><span class="swatch" style="background:var(--muted)"></span>Costos indirectos</span><span class="cl-val">${money(p.ind)}</span></div>
-      <div class="cost-line"><span class="cl-lbl">+ Margen ${cotState.margen}%</span><span class="cl-val">${money(precioUnitBruto - costoUnit)}</span></div>
-      <div class="cost-line muted"><span class="cl-lbl">Precio unitario (lista)</span><span class="cl-val">${money(precioUnitBruto)}</span></div>
-      ${desc > 0 ? `<div class="cost-line discount"><span class="cl-lbl">Descuento volumen (${(desc*100)}%)</span><span class="cl-val">−${money(descMonto)}</span></div>` : ""}
-      <div class="cost-line"><span class="cl-lbl"><b>Precio unitario final</b></span><span class="cl-val"><b>${money(precioUnit)}</b></span></div>
+      ${lineas}
+
+      <div class="cost-line muted"><span class="cl-lbl">Subtotal (lista)</span><span class="cl-val">${money(c.subtotal)}</span></div>
+      ${c.descMonto > 0 ? `<div class="cost-line discount"><span class="cl-lbl">Descuento por volumen</span><span class="cl-val">−${money(c.descMonto)}</span></div>` : ""}
 
       <div class="cost-total">
-        <div><div class="t-lbl">TOTAL (${q} uds)</div></div>
-        <div class="t-val">${money(total)}</div>
+        <div><div class="t-lbl">TOTAL</div></div>
+        <div class="t-val">${money(c.total)}</div>
       </div>
 
       <div class="anticipo-box">
         <span class="a-lbl">Anticipo 50% al confirmar</span>
-        <span class="a-val">${money(anticipo)}</span>
+        <span class="a-val">${money(c.anticipo)}</span>
       </div>
 
       <div class="d-flex align-items-center justify-content-between mt-3">
-        <span class="alert-pill ${flagCls}">${flagTxt} · ${margenReal.toFixed(0)}%</span>
+        <span class="alert-pill ${flagCls}">${flagTxt} · ${c.margenReal.toFixed(0)}%</span>
         ${grande ? `<span class="badge-estado be-revision">Requiere aprobación del dueño</span>` : ""}
       </div>
 
@@ -556,19 +736,10 @@ function renderTicket() {
     </div>`;
 }
 
-/* ---------- Generar / guardar cotización ---------- */
-function calcCot() {
-  const p = CATALOGO.find(c => c.id === cotState.prodId);
-  const q = cotState.cant;
-  const costoUnit = p.mat + p.mano + p.ind;
-  const precioUnitBruto = costoUnit * (1 + cotState.margen / 100);
-  const desc = volDesc(q);
-  const precioUnit = precioUnitBruto * (1 - desc);
-  const subtotal = precioUnitBruto * q;
-  const descMonto = subtotal * desc;
-  const total = precioUnit * q;
-  const margenReal = Math.round((precioUnit - costoUnit) / precioUnit * 100);
-  return { p, q, costoUnit, precioUnitBruto, desc, precioUnit, subtotal, descMonto, total, anticipo: total * 0.5, margenReal };
+/* Etiqueta corta de los productos para la tabla de cotizaciones recientes */
+function cotProdLabel(c) {
+  if (c.items.length === 1) return `${c.items[0].p.nombre} ×${c.items[0].q}`;
+  return `${c.items.length} productos · ${c.items.reduce((s, i) => s + i.q, 0)} uds`;
 }
 
 function nextCotId() {
@@ -589,7 +760,7 @@ function validarCliente() {
 function guardarBorrador() {
   if (!validarCliente()) return;
   const c = calcCot();
-  COTIZACIONES.unshift({ id: nextCotId(), cliente: cotState.cliente.trim(), prod: `${c.p.nombre} ×${c.q}`, total: c.total, margen: c.margenReal, estado: "borrador" });
+  COTIZACIONES.unshift({ id: nextCotId(), cliente: cotState.cliente.trim(), prod: cotProdLabel(c), total: c.total, margen: c.margenReal, estado: "borrador" });
   render();
   showToast("Borrador guardado en cotizaciones recientes.", "ok");
 }
@@ -599,7 +770,7 @@ function generarCotizacion() {
   const c = calcCot();
   const id = nextCotId();
   generarPDF(id, c);
-  COTIZACIONES.unshift({ id, cliente: cotState.cliente.trim(), prod: `${c.p.nombre} ×${c.q}`, total: c.total, margen: c.margenReal, estado: "enviada" });
+  COTIZACIONES.unshift({ id, cliente: cotState.cliente.trim(), prod: cotProdLabel(c), total: c.total, margen: c.margenReal, estado: "enviada" });
   render();
   showToast(`Cotización ${id} generada — PDF descargado.`, "ok");
 }
@@ -653,19 +824,20 @@ function generarPDF(id, c) {
           </tr>
         </thead>
         <tbody>
+          ${c.items.map(it => `
           <tr style="border-bottom:1px solid #efeee9">
-            <td style="padding:14px;font-weight:700">${c.p.nombre}<div style="font-weight:500;color:#767b85;font-size:12px;margin-top:2px">Incluye diseño y producción</div></td>
-            <td style="text-align:center;padding:14px">${c.q}</td>
-            <td style="text-align:right;padding:14px;font-family:'JetBrains Mono',monospace">$${c.precioUnitBruto.toFixed(2)}</td>
-            <td style="text-align:right;padding:14px;font-family:'JetBrains Mono',monospace">$${c.subtotal.toFixed(2)}</td>
-          </tr>
+            <td style="padding:14px;font-weight:700">${it.p.nombre}<div style="font-weight:500;color:#767b85;font-size:12px;margin-top:2px">Incluye diseño y producción</div></td>
+            <td style="text-align:center;padding:14px">${it.q}</td>
+            <td style="text-align:right;padding:14px;font-family:'JetBrains Mono',monospace">$${it.precioUnitBruto.toFixed(2)}</td>
+            <td style="text-align:right;padding:14px;font-family:'JetBrains Mono',monospace">$${it.subtotal.toFixed(2)}</td>
+          </tr>`).join("")}
         </tbody>
       </table>
 
       <div style="display:flex;justify-content:flex-end;margin-top:18px">
         <div style="width:300px;font-size:13.5px">
           <div style="display:flex;justify-content:space-between;padding:7px 0;color:#3d4148"><span>Subtotal</span><span style="font-family:'JetBrains Mono',monospace">$${c.subtotal.toFixed(2)}</span></div>
-          ${c.desc > 0 ? `<div style="display:flex;justify-content:space-between;padding:7px 0;color:#228a6a;font-weight:700"><span>Descuento volumen (${c.desc*100}%)</span><span style="font-family:'JetBrains Mono',monospace">−$${c.descMonto.toFixed(2)}</span></div>` : ""}
+          ${c.descMonto > 0 ? `<div style="display:flex;justify-content:space-between;padding:7px 0;color:#228a6a;font-weight:700"><span>Descuento por volumen</span><span style="font-family:'JetBrains Mono',monospace">−$${c.descMonto.toFixed(2)}</span></div>` : ""}
           <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;margin-top:8px;background:#16181d;color:#fff;border-radius:10px">
             <span style="font-weight:700">TOTAL</span><span style="font-weight:800;font-size:20px;font-family:'JetBrains Mono',monospace">$${c.total.toFixed(2)}</span>
           </div>
@@ -676,7 +848,7 @@ function generarPDF(id, c) {
       </div>
 
       <div style="margin-top:36px;padding-top:18px;border-top:1px solid #e7e6e1;font-size:11.5px;color:#767b85;line-height:1.6">
-        <b style="color:#3d4148">Condiciones:</b> Precios en USD. Esta cotización es válida por 15 días. Se requiere un anticipo del 50% para iniciar producción; el saldo se cancela contra entrega. Tiempos de entrega sujetos a confirmación según volumen.
+        <b style="color:#3d4148">Condiciones:</b> Precios en USD. Esta cotización es válida por 15 días. Se requiere un anticipo del 50% para iniciar producción; el saldo se cancela contra entrega. El anticipo no es reembolsable una vez iniciado el trabajo. Tiempos de entrega sujetos a confirmación según volumen.
       </div>
       <div style="margin-top:14px;font-size:11px;color:#a0a4ac;text-align:center">Documento generado por el Sistema de Gestión de Pedidos e Inventarios · Demo conceptual</div>
     </div>`;
@@ -756,7 +928,7 @@ function initReportes() {
   if (typeof Chart === "undefined") return;
   Chart.defaults.font.family = "Plus Jakarta Sans";
   Chart.defaults.color = "#767b85";
-  const primary = "#4b57d6", prod = "#3a6fd0", recibido = "#c2871f", listo = "#228a6a", entregado = "#9aa0aa";
+  const primary = "#4b57d6", prod = "#3a6fd0", recibido = "#c2871f", diseno = "#8a4fce", listo = "#228a6a", entregado = "#9aa0aa";
 
   repCharts.push(new Chart(document.getElementById("ch-ventas"), {
     type: "bar",
@@ -770,8 +942,8 @@ function initReportes() {
 
   repCharts.push(new Chart(document.getElementById("ch-estados"), {
     type: "doughnut",
-    data: { labels: ["Recibido", "En producción", "Listo", "Entregado"],
-      datasets: [{ data: [2, 3, 2, 2], backgroundColor: [recibido, prod, listo, entregado], borderWidth: 0 }] },
+    data: { labels: ["Recibido", "En diseño", "En producción", "Listo", "Entregado"],
+      datasets: [{ data: [1, 1, 3, 2, 2], backgroundColor: [recibido, diseno, prod, listo, entregado], borderWidth: 0 }] },
     options: { maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "bottom", labels: { boxWidth: 10, boxHeight: 10, padding: 14, usePointStyle: true } } } },
   }));
 
@@ -795,4 +967,13 @@ document.addEventListener("DOMContentLoaded", () => {
     b.addEventListener("click", () => setRol(b.dataset.role)));
   document.getElementById("btn-logout").addEventListener("click", cerrarSesion);
   document.getElementById("btn-guardar-nuevo").addEventListener("click", guardarNuevo);
+  document.getElementById("btn-guardar-mov").addEventListener("click", guardarMovimiento);
+  document.getElementById("btn-add-prod").addEventListener("click", addProductLine);
+  document.getElementById("prod-lines").addEventListener("click", e => {
+    if (!e.target.classList.contains("btn-remove-prod")) return;
+    if (document.querySelectorAll("#prod-lines .prod-line").length > 1) {
+      e.target.closest(".prod-line").remove();
+      refreshRemoveButtons();
+    }
+  });
 });
