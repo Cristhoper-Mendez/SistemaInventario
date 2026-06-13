@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Pedidos e Inventarios — MVP</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="styles.css" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ============================================================
+       LOGIN
+       ============================================================ -->
+  <div id="login-screen">
+    <div class="login-aside">
+      <div class="login-brandmark">GP</div>
+      <div>
+        <h1>Gestión de Pedidos<br />e Inventarios</h1>
+        <p class="lead-sub mt-3">Centraliza los pedidos del taller y dale visibilidad al estado de cada trabajo en tiempo real.</p>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:10px">Alcance del MVP</div>
+        <div class="login-pills">
+          <span class="login-pill">Pedidos</span>
+          <span class="login-pill">Seguimiento</span>
+          <span class="login-pill">Inventario básico</span>
+          <span class="login-pill muted">Cotización · Fase 2</span>
+          <span class="login-pill muted">Reportes · Fase 2</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-form-wrap">
+      <div class="login-card">
+        <span class="demo-tag">DEMO CONCEPTUAL</span>
+        <h2 class="mt-3">Iniciar sesión</h2>
+        <p class="text-muted" style="font-size:14px;margin-bottom:22px">Elegí tu rol para entrar al sistema.</p>
+
+        <div class="role-option active" data-role="recepcion">
+          <div class="role-ico">🧾</div>
+          <div>
+            <div class="r-title">Recepcionista</div>
+            <div class="r-desc">Crea pedidos y consulta estados</div>
+          </div>
+          <span class="role-check">✓</span>
+        </div>
+        <div class="role-option" data-role="produccion">
+          <div class="role-ico">🛠️</div>
+          <div>
+            <div class="r-title">Producción</div>
+            <div class="r-desc">Ve pedidos asignados y actualiza su estado</div>
+          </div>
+          <span class="role-check">✓</span>
+        </div>
+        <div class="role-option" data-role="dueno">
+          <div class="role-ico">👑</div>
+          <div>
+            <div class="r-title">Dueño</div>
+            <div class="r-desc">Acceso completo: costos, márgenes y reportes</div>
+          </div>
+          <span class="role-check">✓</span>
+        </div>
+
+        <div class="mb-3 mt-3">
+          <label class="form-label">Usuario</label>
+          <input type="text" class="form-control" value="demo@taller.sv" readonly />
+        </div>
+        <div class="mb-4">
+          <label class="form-label">Contraseña</label>
+          <input type="password" class="form-control" value="········" readonly />
+        </div>
+        <button id="btn-login" class="btn btn-primary w-100 py-2">Entrar al sistema</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       APP
+       ============================================================ -->
+  <div id="app" class="app-hidden">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brandmark">GP</div>
+        <div>
+          Gestión de Pedidos
+          <small>Sistema interno · Taller de productos promocionales</small>
+        </div>
+      </div>
+      <span class="demo-tag d-none d-md-inline">DEMO</span>
+      <div class="ms-auto d-flex align-items-center gap-3">
+        <div class="role-switch" title="Cambiá de rol para ver las diferencias de acceso">
+          <button data-role="recepcion" class="active">Recepcionista</button>
+          <button data-role="produccion">Producción</button>
+          <button data-role="dueno">Dueño</button>
+        </div>
+        <div class="user-chip">
+          <div class="avatar" id="u-avatar">AG</div>
+          <div>
+            <div class="u-name" id="u-name">Andrea Gómez</div>
+            <div class="u-role" id="u-role">Recepcionista</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layout -->
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="nav-label">Operación</div>
+        <button class="nav-item active" data-view="tablero"><span class="nav-ico">▦</span> Tablero de pedidos</button>
+        <button class="nav-item" data-view="inventario"><span class="nav-ico">📦</span> Inventario</button>
+
+        <div class="nav-label">Gestión · Fase 2</div>
+        <button class="nav-item" data-view="cotizacion"><span class="nav-ico">🧮</span> Cotización <span class="badge-fase">Fase 2</span></button>
+        <button class="nav-item" data-view="reportes"><span class="nav-ico">📊</span> Reportes <span class="badge-fase">Fase 2</span></button>
+
+        <div class="sidebar-foot">
+          <div class="scope-note">
+            <b>MVP + Fase 2.</b> Pedidos, seguimiento e inventario forman el MVP. Cotización y reportes son la Fase 2, ya prototipada. El acceso varía según el rol.
+          </div>
+          <button class="nav-item" id="btn-logout"><span class="nav-ico">⏻</span> Cerrar sesión</button>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div id="view-root"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: DETALLE DE PEDIDO
+       ============================================================ -->
+  <div class="modal fade" id="modal-detalle" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" style="font-weight:800;letter-spacing:-.02em">Detalle del pedido</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body" id="detalle-body"></div>
+        <div class="modal-footer" id="detalle-footer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: NUEVO PEDIDO
+       ============================================================ -->
+  <div class="modal fade" id="modal-nuevo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" style="font-weight:800;letter-spacing:-.02em">Nuevo pedido</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <form id="form-nuevo">
+            <div class="row g-3">
+              <div class="col-md-7">
+                <label class="form-label">Producto *</label>
+                <select name="producto" class="form-select" required>
+                  <option value="" disabled selected>Selecciona un producto…</option>
+                  <optgroup label="Venta de productos promocionales">
+                    <option>Tazas</option>
+                    <option>Lapiceros</option>
+                    <option>Camisetas</option>
+                  </optgroup>
+                  <optgroup label="Diseño de">
+                    <option>Vallas publicitarias</option>
+                    <option>Viniles</option>
+                    <option>Material gráfico para negocios</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label">Cliente *</label>
+                <input name="cliente" type="text" class="form-control" placeholder="Ej. Ferretería El Tornillo" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Cantidad</label>
+                <div class="input-group">
+                  <input name="cant" type="number" min="1" value="1" class="form-control" />
+                  <select name="unidad" class="form-select" style="max-width:90px">
+                    <option>uds</option><option>lote</option><option>m</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Fecha de entrega</label>
+                <input name="fecha" type="date" class="form-control" value="2026-06-15" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Precio acordado ($)</label>
+                <input name="precio" type="number" min="0" step="0.01" class="form-control" placeholder="0.00" />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Personalización / especificaciones</label>
+                <textarea name="spec" class="form-control" rows="3" placeholder="Colores, tipo de material, diseño, tallas…"></textarea>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn btn-primary" id="btn-guardar-nuevo">Registrar pedido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
